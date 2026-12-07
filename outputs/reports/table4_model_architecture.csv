@@ -1,0 +1,16 @@
+Property / Parameter,Value,Notes
+Model Architecture,ResNet50 Transfer Learning,Pretrained on ImageNet with custom classification head
+Base Network,ResNet50 (include_top=False),"Pretrained ImageNet weights, frozen (trainable=False)"
+Input Tensor Shape,"(224, 224, 3)",Height x Width x Channels
+Pooling Layer,GlobalAveragePooling2D,Reduces 7x7x2048 feature map to 2048-d vector
+Dense Hidden Layer,"Dense(256, activation='relu')",Trainable fully connected representation
+Regularization,Dropout(rate=0.4),Prevents overfitting on dense head
+Output Classification Layer,"Dense(4, activation='softmax')",Probability distribution across 4 lung conditions
+Total Parameters,"24,113,284",Full model parameter count
+Trainable Parameters,"525,572","Weights optimized in classification head (525,572)"
+Non-trainable Parameters,"23,587,712","Frozen ResNet50 backbone weights (23,587,712)"
+Optimizer,Adam,Learning rate = 1e-4 (0.0001)
+Loss Function,Categorical Crossentropy,Multi-class loss
+Batch Size,32,32 images per mini-batch
+Class Balancing,Balanced Class Weights,"COVID: 1.463, Lung_Opacity: 0.88, Normal: 0.519, Viral_Pneumonia: 3.936"
+Callbacks,"ModelCheckpoint, EarlyStopping, ReduceLROnPlateau","Checkpoint (val_acc), ES (patience=3), ReduceLR (patience=2, factor=0.5)"

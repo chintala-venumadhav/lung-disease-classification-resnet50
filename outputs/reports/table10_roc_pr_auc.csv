@@ -1,0 +1,7 @@
+Class,ROC-AUC,PR-AUC (Average Precision),Baseline PR (Prevalence),Support
+COVID,0.6455,0.234,0.1708,543
+Lung_Opacity,0.729,0.543,0.2841,903
+Normal,0.7148,0.6614,0.4813,1530
+Viral_Pneumonia,0.8019,0.194,0.0639,203
+Macro Average,0.7228,0.4081,0.25,3179
+Weighted Average,0.7126,0.5249,0.3456,3179

@@ -1,0 +1,14 @@
+Model: cnn (trained on real 1600-image stratified subset)
+Test Loss: 1.2624
+Test Accuracy: 0.5156
+
+                 precision    recall  f1-score   support
+
+          COVID       0.43      0.65      0.52        80
+   Lung_Opacity       0.67      0.23      0.34        80
+         Normal       0.46      0.51      0.49        80
+Viral_Pneumonia       0.64      0.68      0.66        80
+
+       accuracy                           0.52       320
+      macro avg       0.55      0.52      0.50       320
+   weighted avg       0.55      0.52      0.50       320

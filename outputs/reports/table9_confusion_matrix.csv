@@ -1,0 +1,6 @@
+,Predicted COVID,Predicted Lung_Opacity,Predicted Normal,Predicted Viral_Pneumonia,Total Actual (Support),Class Recall (%)
+Actual COVID,379,40,124,0,543,69.8
+Actual Lung_Opacity,372,306,224,1,903,33.89
+Actual Normal,546,61,922,1,1530,60.26
+Actual Viral_Pneumonia,43,7,138,15,203,7.39
+Total Predicted,1340,414,1408,17,3179,51.02

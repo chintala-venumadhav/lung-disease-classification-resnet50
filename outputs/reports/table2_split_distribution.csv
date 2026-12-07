@@ -1,0 +1,6 @@
+Class Name,Train Count,Train (%),Val Count,Val (%),Test Count,Test (%),Total Count
+COVID,2531,69.99,542,14.99,543,15.02,3616
+Lung_Opacity,4208,69.99,901,14.99,903,15.02,6012
+Normal,7134,70.0,1528,14.99,1530,15.01,10192
+Viral_Pneumonia,941,69.96,201,14.94,203,15.09,1345
+Total / Overall,14814,69.99,3172,14.99,3179,15.02,21165

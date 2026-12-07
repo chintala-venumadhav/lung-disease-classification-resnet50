@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lung Disease Classification</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Lung Disease Classification</h1>
+
+    <p class="description">
+        Upload a chest X-ray / CT image to classify it as
+        COVID-19, Normal, Lung Opacity, or Viral Pneumonia.
+    </p>
+
+
+    <!-- IMPORTANT: form must have enctype -->
+    <form action="/predict"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <!-- IMPORTANT: name="image" -->
+        <input
+            type="file"
+            name="image"
+            accept=".png,.jpg,.jpeg"
+            required
+        >
+
+        <button type="submit">
+            Predict
+        </button>
+
+    </form>
+
+
+    {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    {% if prediction %}
+
+        <div class="result">
+
+            <h2>Prediction Result</h2>
+
+            <h3>
+                {{ prediction }}
+            </h3>
+
+            <p>
+                Confidence:
+                <strong>{{ confidence }}%</strong>
+            </p>
+
+
+            <h3>Class Probabilities</h3>
+
+            {% for class_name, probability in probabilities.items() %}
+
+                <p>
+                    {{ class_name }} :
+                    {{ "%.2f"|format(probability) }}%
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <p class="note">
+        This is an educational project, not a medical diagnostic tool.
+        Do not use it for real clinical decisions.
+    </p>
+
+</div>
+
+</body>
+</html>

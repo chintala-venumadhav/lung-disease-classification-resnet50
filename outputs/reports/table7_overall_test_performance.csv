@@ -1,0 +1,9 @@
+Metric,Value
+Evaluated Model Checkpoint,outputs/saved_models/resnet50_best.h5 (Epoch 1 Checkpoint)
+Evaluation Test Dataset,data/test (Held-out 15% stratified test split)
+Total Test Sample Count,"3,179"
+Correctly Classified Samples,"1,622 / 3,179"
+Misclassified Samples,"1,557 / 3,179"
+Test Accuracy,0.5102 (51.02%)
+Test Categorical Loss,1.3095
+Random Baseline Accuracy,25.00% (4 balanced classes) / 48.13% (Majority class: Normal)

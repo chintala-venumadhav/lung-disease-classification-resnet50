@@ -1,0 +1,14 @@
+Model: resnet50_best.h5
+Test Loss: 1.3095
+Test Accuracy: 0.5102
+
+                 precision    recall  f1-score   support
+
+          COVID       0.28      0.70      0.40       543
+   Lung_Opacity       0.74      0.34      0.46       903
+         Normal       0.65      0.60      0.63      1530
+Viral_Pneumonia       0.88      0.07      0.14       203
+
+       accuracy                           0.51      3179
+      macro avg       0.64      0.43      0.41      3179
+   weighted avg       0.63      0.51      0.51      3179

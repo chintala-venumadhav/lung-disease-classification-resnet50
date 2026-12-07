@@ -1,0 +1,6 @@
+Class Name,Total Images,Percentage (%),Resolution,Image Format,Color Mode,Raw Directory
+COVID,3616,17.08,299x299,PNG,L,COVID
+Lung_Opacity,6012,28.41,299x299,PNG,L,Lung_Opacity
+Normal,10192,48.15,299x299,PNG,L,Normal
+Viral_Pneumonia,1345,6.35,299x299,PNG,L,Viral Pneumonia
+Total / Overall,21165,100.0,299x299 (Uniform),PNG,Grayscale (Stored as L/RGB),All Folders

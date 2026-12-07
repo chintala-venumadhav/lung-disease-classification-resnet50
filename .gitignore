@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Large datasets and generated splits
+dataset/
+data/
+
+# Trained model weights (large binary files)
+outputs/saved_models/
+*.h5
+*.hdf5
+*.keras
+
+# Webapp user uploads (keep folder tracked via .gitkeep)
+webapp/static/uploads/*
+!webapp/static/uploads/.gitkeep
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

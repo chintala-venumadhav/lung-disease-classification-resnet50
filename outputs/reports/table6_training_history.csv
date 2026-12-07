@@ -1,0 +1,4 @@
+Epoch,Train Loss,Train Accuracy (%),Val Loss,Val Accuracy (%),Learning Rate
+1,1.3414,35.34,1.3084,50.47,0.0001
+2,1.3243,36.49,1.3397,23.8,0.0001
+3,1.3057,38.53,1.2811,49.87,0.0001

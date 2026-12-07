@@ -1,0 +1,13 @@
+Stage / Component,Parameter,Configured Value,Description
+Input Image Resolution,target_size,224 x 224,Resized via bilinear/area interpolation from raw 299x299
+Color Space,channels,3 (RGB),Replicated channels to match ImageNet 3-channel input
+Pixel Value Normalization,rescale,1.0 / 255.0,"Linear scaling of raw pixel intensities [0, 255] to [0.0, 1.0]"
+Training Augmentation,rotation_range,10 degrees,Random slight affine rotation during training
+Training Augmentation,width_shift_range,0.05 (5%),Random horizontal translation fraction
+Training Augmentation,height_shift_range,0.05 (5%),Random vertical translation fraction
+Training Augmentation,zoom_range,0.10 (10%),Random zooming in/out
+Training Augmentation,horizontal_flip,True,Random left-right anatomical flip
+Training Augmentation,fill_mode,'nearest',Boundary pixel replication for transformation voids
+Validation/Test Generator,data_augmentation,None (Deterministic),Only 1/255 rescaling applied; shuffle=False
+Inference / CLAHE (Utility),clipLimit,2.0,Contrast Limited Adaptive Histogram Equalization clip limit
+Inference / CLAHE (Utility),tileGridSize,"(8, 8)",CLAHE localized contextual grid size on L-channel

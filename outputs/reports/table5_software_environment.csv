@@ -1,0 +1,13 @@
+Software / Library,Installed Version,Category
+Operating System,Windows-10-10.0.26300-SP0,Host OS
+Python Runtime,3.11.9,Core Language
+TensorFlow,2.15.0,Deep Learning Framework
+Keras,2.15.0,Deep Learning API
+OpenCV (opencv-python),4.9.0,Computer Vision / Preprocessing
+scikit-learn,1.4.0,Metrics & Evaluation
+NumPy,1.26.4,Numerical Computation
+Pandas,2.2.0,Data Analysis & Tabulation
+Matplotlib,3.8.2,Plotting & Visualization
+Seaborn,0.13.2,Statistical Visualization
+Pillow (PIL),10.2.0,Image File I/O
+Flask,3.0.2,Web Deployment API
