@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung Disease Classification</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Lung Disease Classification</h1>
+
+    <p class="subtitle">
+        Upload a chest X-ray / CT image to classify it as
+        COVID-19, Normal, Lung Opacity, or Viral Pneumonia.
+    </p>
+
+    <form id="predictForm" class="upload-form">
+        <input
+            type="file"
+            id="imageInput"
+            name="image"
+            accept=".png,.jpg,.jpeg"
+            required
+        >
+        <button type="submit" id="submitBtn">Predict</button>
+    </form>
+
+    <div id="errorBox" class="error" style="display: none;"></div>
+
+    <div id="resultBox" class="result-box" style="display: none;">
+        <h2>Prediction Result</h2>
+        <img id="previewImg" class="preview-img" alt="Uploaded X-ray preview" style="display: none;">
+        <h3 id="predictionLabel"></h3>
+        <p>
+            Confidence:
+            <strong id="confidenceValue"></strong>
+        </p>
+
+        <h3>Class Probabilities</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Probability</th>
+                </tr>
+            </thead>
+            <tbody id="probabilitiesBody"></tbody>
+        </table>
+    </div>
+
+    <p class="disclaimer">
+        This is an educational project, not a medical diagnostic tool.
+        Do not use it for real clinical decisions.
+    </p>
+
+</div>
+
+<script>
+    // Set this to your deployed Flask backend URL (e.g. Hugging Face Spaces)
+    const BACKEND_URL = window.BACKEND_URL || "https://YOUR-HF-SPACE-URL.hf.space";
+
+    const form = document.getElementById("predictForm");
+    const imageInput = document.getElementById("imageInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const previewImg = document.getElementById("previewImg");
+    const predictionLabel = document.getElementById("predictionLabel");
+    const confidenceValue = document.getElementById("confidenceValue");
+    const probabilitiesBody = document.getElementById("probabilitiesBody");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.style.display = "none";
+        resultBox.style.display = "none";
+
+        const file = imageInput.files[0];
+        if (!file) {
+            errorBox.textContent = "Please select an image.";
+            errorBox.style.display = "block";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Predicting...";
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/api/predict`, {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "Prediction failed.");
+            }
+
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.style.display = "block";
+            predictionLabel.textContent = data.prediction;
+            confidenceValue.textContent = `${data.confidence.toFixed(2)}%`;
+
+            probabilitiesBody.innerHTML = "";
+            for (const [cls, prob] of Object.entries(data.probabilities)) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${cls}</td><td>${prob.toFixed(2)}%</td>`;
+                probabilitiesBody.appendChild(row);
+            }
+
+            resultBox.style.display = "block";
+        } catch (err) {
+            errorBox.textContent = err.message;
+            errorBox.style.display = "block";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Predict";
+        }
+    });
+</script>
+
+</body>
+</html>

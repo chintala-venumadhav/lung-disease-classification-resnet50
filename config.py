@@ -10,7 +10,13 @@ import os
 # ---- Base paths ----
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-RAW_DATASET_DIR = os.path.join(BASE_DIR, "dataset", "COVID-19_Radiography_Dataset")
+_LOCAL_RAW_DATASET_DIR = os.path.join(BASE_DIR, "dataset", "COVID-19_Radiography_Dataset")
+_EXTERNAL_RAW_DATASET_DIR = r"D:\archive (1)\COVID-19_Radiography_Dataset"
+RAW_DATASET_DIR = (
+    _LOCAL_RAW_DATASET_DIR
+    if os.path.isdir(_LOCAL_RAW_DATASET_DIR)
+    else _EXTERNAL_RAW_DATASET_DIR
+)
 
 DATA_DIR = os.path.join(BASE_DIR, "data")
 TRAIN_DIR = os.path.join(DATA_DIR, "train")

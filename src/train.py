@@ -12,7 +12,11 @@ import tensorflow as tf
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
-from sklearn.utils.class_weight import compute_class_weight
+
+try:
+    from sklearn.utils.class_weight import compute_class_weight
+except ImportError:
+    compute_class_weight = None
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -65,11 +69,15 @@ def calculate_class_weights(train_gen):
     classes = train_gen.classes
     class_ids = np.unique(classes)
 
-    weights = compute_class_weight(
-        class_weight="balanced",
-        classes=class_ids,
-        y=classes
-    )
+    if compute_class_weight is not None:
+        weights = compute_class_weight(
+            class_weight="balanced",
+            classes=class_ids,
+            y=classes
+        )
+    else:
+        counts = np.array([np.sum(classes == c) for c in class_ids], dtype=np.float64)
+        weights = len(classes) / (len(class_ids) * counts)
 
     class_weights = {
         int(class_id): float(weight)
@@ -238,6 +246,10 @@ def main():
 
     checkpoint_path = os.path.join(
         config.SAVED_MODELS_DIR,
+        f"{args.model}_best.keras"
+    )
+    checkpoint_h5_path = os.path.join(
+        config.SAVED_MODELS_DIR,
         f"{args.model}_best.h5"
     )
 
@@ -319,7 +331,13 @@ def main():
         f"{args.model}_final.h5"
     )
 
+    best_model = tf.keras.models.load_model(checkpoint_path) if os.path.exists(checkpoint_path) else model
+    best_model.save(checkpoint_h5_path)
     model.save(final_path)
+
+    print(
+        f"\nSaved best .h5 model -> {checkpoint_h5_path}"
+    )
 
     print(
         f"\nSaved final model -> {final_path}"
