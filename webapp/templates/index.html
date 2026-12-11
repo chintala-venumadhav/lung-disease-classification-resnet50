@@ -1,95 +1,153 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}{{ t.app_title }}{% endblock %}
 
-    <title>Lung Disease Classification</title>
+{% block content %}
+<h1>{{ t.app_title }}</h1>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
+<p class="description">{{ t.app_subtitle }}</p>
 
-<body>
+<form action="/predict" method="POST" enctype="multipart/form-data" class="upload-form">
+    <input type="file" name="image" accept=".png,.jpg,.jpeg" required>
+    <button type="submit">{{ t.predict_btn }}</button>
+</form>
 
-<div class="container">
+{% if error %}
+    <div class="error">{{ error }}</div>
+{% endif %}
 
-    <h1>Lung Disease Classification</h1>
+{% if quality %}
+    <div class="quality-box quality-{{ quality.status }}">
+        <strong>{{ t.image_quality }}:</strong> {{ quality.status | upper }} ({{ quality.quality_score }}/100)
+        {% if quality.warnings %}
+            <ul>
+                {% for w in quality.warnings %}
+                    <li>{{ w }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endif %}
 
-    <p class="description">
-        Upload a chest X-ray / CT image to classify it as
-        COVID-19, Normal, Lung Opacity, or Viral Pneumonia.
-    </p>
-
-
-    <!-- IMPORTANT: form must have enctype -->
-    <form action="/predict"
-          method="POST"
-          enctype="multipart/form-data">
-
-        <!-- IMPORTANT: name="image" -->
-        <input
-            type="file"
-            name="image"
-            accept=".png,.jpg,.jpeg"
-            required
-        >
-
-        <button type="submit">
-            Predict
-        </button>
-
-    </form>
-
-
-    {% if error %}
-
-        <div class="error">
-            {{ error }}
+{% if prediction %}
+    <div class="result-box">
+        <div class="prediction-banner">
+            <div>
+                <span class="badge-label">{{ t.predicted_class }}</span>
+                <h3>{{ t.classes.get(prediction, prediction.replace('_', ' ')) }}</h3>
+            </div>
+            <div class="confidence-pill">
+                {{ t.confidence }}: <strong>{{ confidence }}%</strong>
+            </div>
         </div>
 
-    {% endif %}
+        {% if prediction_id %}
+            <div class="report-actions">
+                <a class="btn-secondary" href="{{ url_for('download_pdf_report', pred_id=prediction_id) }}">
+                    {{ t.download_pdf }}
+                </a>
+                <a class="btn-outline" href="{{ url_for('history') }}">
+                    {{ t.view_history }}
+                </a>
+            </div>
+        {% endif %}
 
+        <div class="image-grid">
+            {% if image_filename %}
+                <div class="image-card">
+                    <h4>{{ t.uploaded_xray }}</h4>
+                    <img class="preview-img"
+                         src="{{ url_for('static', filename='uploads/' + image_filename) }}"
+                         alt="{{ t.uploaded_xray }}">
+                </div>
+            {% endif %}
+            {% if gradcam_filename %}
+                <div class="image-card">
+                    <h4>{{ t.gradcam_heatmap }}</h4>
+                    <img class="preview-img"
+                         src="{{ url_for('static', filename='gradcam/' + gradcam_filename) }}"
+                         alt="{{ t.gradcam_heatmap }}">
+                </div>
+            {% elif gradcam_data_uri %}
+                <div class="image-card">
+                    <h4>{{ t.gradcam_heatmap }}</h4>
+                    <img class="preview-img"
+                         src="{{ gradcam_data_uri }}"
+                         alt="{{ t.gradcam_heatmap }}">
+                </div>
+            {% endif %}
+        </div>
 
-    {% if prediction %}
+        <h3>{{ t.all_class_scores }}</h3>
 
-        <div class="result">
-
-            <h2>Prediction Result</h2>
-
-            <h3>
-                {{ prediction }}
-            </h3>
-
-            <p>
-                Confidence:
-                <strong>{{ confidence }}%</strong>
-            </p>
-
-
-            <h3>Class Probabilities</h3>
-
+        <div class="prob-list">
             {% for class_name, probability in probabilities.items() %}
-
-                <p>
-                    {{ class_name }} :
-                    {{ "%.2f"|format(probability) }}%
-                </p>
-
+                <div class="prob-row {% if class_name == prediction %}prob-top{% endif %}">
+                    <div class="prob-header">
+                        <span>{{ t.classes.get(class_name, class_name.replace('_', ' ')) }}</span>
+                        <span><strong>{{ "%.2f"|format(probability) }}%</strong></span>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill" style="width: {{ probability }}%;"></div>
+                    </div>
+                </div>
             {% endfor %}
-
         </div>
+    </div>
+{% endif %}
 
-    {% endif %}
+<section class="assistant-box">
+    <h3>{{ t.assistant_title }}</h3>
+    <p class="assistant-sub">{{ t.assistant_subtitle }}</p>
+    <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="askQuick(this.textContent)">{{ t.assistant_quick_1 }}</button>
+        <button type="button" class="chip-btn" onclick="askQuick(this.textContent)">{{ t.assistant_quick_2 }}</button>
+        <button type="button" class="chip-btn" onclick="askQuick(this.textContent)">{{ t.assistant_quick_3 }}</button>
+        <button type="button" class="chip-btn" onclick="askQuick(this.textContent)">{{ t.assistant_quick_4 }}</button>
+    </div>
+    <form id="assistantForm" class="assistant-form">
+        <input type="text" id="assistantInput" placeholder="{{ t.assistant_placeholder }}" required>
+        <button type="submit">{{ t.assistant_send }}</button>
+    </form>
+    <div id="assistantReply" class="assistant-reply" style="display:none;"></div>
+</section>
+{% endblock %}
 
+{% block scripts %}
+<script>
+const CURRENT_LANG = "{{ lang }}";
+const CURRENT_PRED = {{ prediction | tojson if prediction else 'null' }};
 
-    <p class="note">
-        This is an educational project, not a medical diagnostic tool.
-        Do not use it for real clinical decisions.
-    </p>
+async function sendAssistantQuestion(question) {
+    const replyBox = document.getElementById("assistantReply");
+    replyBox.style.display = "block";
+    replyBox.textContent = "...";
+    try {
+        const res = await fetch("/api/assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                question: question,
+                lang: CURRENT_LANG,
+                current_prediction: CURRENT_PRED
+            })
+        });
+        const data = await res.json();
+        replyBox.innerHTML = `<p>${data.answer}</p><small>${data.disclaimer}</small>`;
+    } catch (e) {
+        replyBox.textContent = "Unable to reach assistant.";
+    }
+}
 
-</div>
+function askQuick(text) {
+    document.getElementById("assistantInput").value = text;
+    sendAssistantQuestion(text);
+}
 
-</body>
-</html>
+document.getElementById("assistantForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const q = document.getElementById("assistantInput").value.trim();
+    if (q) sendAssistantQuestion(q);
+});
+</script>
+{% endblock %}

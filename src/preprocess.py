@@ -1,21 +1,20 @@
 """
 preprocess.py
 -------------
-STEP 2: Image preprocessing utilities (OpenCV based).
+Image preprocessing utilities (OpenCV + Keras ResNet50 compatible).
 
-These functions are used by predict.py (for single-image prediction) and can
-also be explored on their own. Bulk training/validation preprocessing is
-handled automatically by Keras' ImageDataGenerator in train.py, which is the
-standard beginner-friendly approach.
-
-Run this file directly to sanity-check preprocessing on one sample image:
-    python src/preprocess.py path/to/some_image.png
+Supports both:
+- "resnet50": optional CLAHE contrast enhancement + ImageNet Caffe preprocess_input
+- "rescale": legacy [0, 1] normalization used by older checkpoints
 """
 
+import json
 import os
 import sys
+
 import cv2
 import numpy as np
+from tensorflow.keras.applications.resnet50 import preprocess_input as resnet50_preprocess_input
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
@@ -27,6 +26,17 @@ def load_image(image_path):
     if img is None:
         raise FileNotFoundError(f"Could not read image: {image_path}")
     return img
+
+
+def load_image_from_source(image_source):
+    """Load an image from a file path or raw bytes into BGR format."""
+    if isinstance(image_source, (bytes, bytearray)):
+        arr = np.frombuffer(bytes(image_source), dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if img is None:
+            raise ValueError("Could not decode image bytes.")
+        return img
+    return load_image(image_source)
 
 
 def to_rgb(img_bgr):
@@ -42,10 +52,11 @@ def resize_image(img, size=config.IMG_SIZE):
 def apply_clahe(img_rgb):
     """
     Contrast Limited Adaptive Histogram Equalization.
-    Improves contrast in chest X-ray/CT images, making lung markings clearer.
+    Improves contrast in chest X-ray images, making lung markings clearer.
     Applied on the luminance channel only, then converted back to RGB.
     """
-    lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+    img_u8 = np.clip(img_rgb, 0, 255).astype(np.uint8)
+    lab = cv2.cvtColor(img_u8, cv2.COLOR_RGB2LAB)
     l, a, b = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     l_eq = clahe.apply(l)
@@ -58,13 +69,24 @@ def normalize_image(img):
     return img.astype("float32") / 255.0
 
 
+def preprocess_rgb_array(img_rgb, preprocess_mode="resnet50", use_clahe=True):
+    """Preprocess an already-resized RGB array for the specified model mode."""
+    arr = img_rgb
+    if use_clahe:
+        arr = apply_clahe(arr)
+
+    if preprocess_mode == "resnet50":
+        return resnet50_preprocess_input(arr.astype(np.float32))
+    elif preprocess_mode == "rescale":
+        return normalize_image(arr)
+    else:
+        raise ValueError(f"Unsupported preprocess_mode: {preprocess_mode}")
+
+
 def preprocess_for_prediction(image_path, size=config.IMG_SIZE, use_clahe=True):
     """
-    Full preprocessing pipeline for a single new image, used before feeding
-    it to a trained model for prediction.
-
-    Steps: read -> RGB -> resize -> (optional) CLAHE contrast boost -> normalize
-           -> add batch dimension.
+    Legacy single-image helper returning normalized [0, 1] batch tensor.
+    Preserved for backward compatibility with existing scripts.
     """
     img = load_image(image_path)
     img = to_rgb(img)
@@ -72,8 +94,60 @@ def preprocess_for_prediction(image_path, size=config.IMG_SIZE, use_clahe=True):
     if use_clahe:
         img = apply_clahe(img)
     img = normalize_image(img)
-    img = np.expand_dims(img, axis=0)  # shape: (1, H, W, 3)
-    return img
+    return np.expand_dims(img, axis=0)
+
+
+def preprocess_for_model(
+    image_source,
+    preprocess_mode="resnet50",
+    use_clahe=True,
+    size=config.IMG_SIZE,
+):
+    """
+    Full preprocessing pipeline for inference from path or bytes.
+    Returns (batch_tensor, display_rgb_uint8).
+    """
+    img_bgr = load_image_from_source(image_source)
+    img_rgb = to_rgb(img_bgr)
+    img_resized = resize_image(img_rgb, size)
+    processed = preprocess_rgb_array(
+        img_resized,
+        preprocess_mode=preprocess_mode,
+        use_clahe=use_clahe,
+    )
+    batch = np.expand_dims(processed, axis=0)
+    return batch, img_resized
+
+
+def get_model_meta_path(model_path):
+    """Return sidecar metadata JSON path for a given model file."""
+    stem, _ = os.path.splitext(model_path)
+    return f"{stem}_meta.json"
+
+
+def save_model_metadata(model_path, metadata):
+    """Save preprocessing/architecture metadata alongside a saved model."""
+    meta_path = get_model_meta_path(model_path)
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
+    return meta_path
+
+
+def load_model_metadata(model_path):
+    """
+    Load preprocessing metadata for a saved model.
+    Defaults to legacy rescale mode if no metadata file exists (safe for original baseline).
+    """
+    meta_path = get_model_meta_path(model_path)
+    if os.path.exists(meta_path):
+        with open(meta_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {
+        "preprocess_mode": "rescale",
+        "use_clahe": False,
+        "img_size": list(config.IMG_SIZE),
+        "class_names": list(config.CLASS_NAMES),
+    }
 
 
 if __name__ == "__main__":
@@ -82,7 +156,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     path = sys.argv[1]
-    processed = preprocess_for_prediction(path)
+    processed, _ = preprocess_for_model(path, preprocess_mode="resnet50", use_clahe=True)
     print(f"Loaded and preprocessed image: {path}")
     print(f"Output array shape: {processed.shape}")
     print(f"Pixel value range: [{processed.min():.3f}, {processed.max():.3f}]")

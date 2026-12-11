@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.admin_title }} — {{ t.brand }}{% endblock %}
+
+{% block content %}
+<h1>{{ t.admin_title }}</h1>
+<p class="description">{{ t.admin_subtitle }}</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">{{ t.total_predictions }}</span>
+        <strong class="stat-value">{{ stats.total_predictions }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">{{ t.avg_confidence }}</span>
+        <strong class="stat-value">{{ "%.2f"|format(stats.average_confidence) }}%</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">{{ t.quality_warnings }}</span>
+        <strong class="stat-value">{{ stats.quality_warning_count }} ({{ "%.1f"|format(stats.quality_warning_rate) }}%)</strong>
+    </div>
+    {% if eval_metrics %}
+        <div class="stat-card">
+            <span class="stat-label">{{ t.test_accuracy }}</span>
+            <strong class="stat-value">{{ "%.2f"|format(eval_metrics.test_accuracy * 100) }}%</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">{{ t.macro_f1 }}</span>
+            <strong class="stat-value">{{ "%.2f"|format(eval_metrics.macro_f1 * 100) }}%</strong>
+        </div>
+    {% endif %}
+</div>
+
+<div class="result-box">
+    <h3>{{ t.class_distribution }}</h3>
+    {% if stats.by_class %}
+        <div class="prob-list">
+            {% for row in stats.by_class %}
+                {% set pct = (row.count / stats.total_predictions * 100) if stats.total_predictions else 0 %}
+                <div class="prob-row">
+                    <div class="prob-header">
+                        <span>{{ t.classes.get(row.predicted_class, row.predicted_class.replace('_', ' ')) }}</span>
+                        <span><strong>{{ row.count }}</strong> ({{ "%.1f"|format(pct) }}% &middot; Avg Conf: {{ "%.1f"|format(row.avg_confidence) }}%)</span>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill" style="width: {{ pct }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="history-meta">{{ t.no_history }}</p>
+    {% endif %}
+</div>
+
+{% if eval_metrics %}
+    <div class="result-box">
+        <h3>{{ t.model_eval_title }}</h3>
+        <p class="history-meta">
+            Model: <strong>{{ eval_metrics.model_name }}</strong> &middot;
+            Test Samples: <strong>{{ eval_metrics.test_samples }}</strong> &middot;
+            Preprocess: <strong>{{ eval_metrics.preprocess_mode }}</strong> (CLAHE={{ eval_metrics.use_clahe }})
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls_name, m in eval_metrics.per_class.items() %}
+                    <tr>
+                        <td>{{ t.classes.get(cls_name, cls_name.replace('_', ' ')) }}</td>
+                        <td>{{ "%.2f"|format(m.precision * 100) }}%</td>
+                        <td>{{ "%.2f"|format(m.recall * 100) }}%</td>
+                        <td>{{ "%.2f"|format(m.f1_score * 100) }}%</td>
+                        <td>{{ m.support }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

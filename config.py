@@ -47,3 +47,21 @@ TEST_RATIO = 0.15
 
 # Random seed for reproducibility
 SEED = 42
+
+# ---- Preprocessing & Model Improvement Settings ----
+PREPROCESS_MODE = "resnet50"   # "resnet50" (ImageNet Caffe) or "rescale" (legacy [0,1])
+USE_CLAHE = True
+LABEL_SMOOTHING = 0.05
+FINE_TUNE_EPOCHS = 5
+FINE_TUNE_LR = 1e-5
+UNFREEZE_FROM_LAYER = "conv5_block1_out"
+CANDIDATE_MODEL_NAME = "resnet50_improved"
+ACTIVE_MODEL_FILENAME = "resnet50_best.h5"
+
+# ---- Image Quality Check Thresholds ----
+QUALITY_MIN_HARD_DIM = 64
+QUALITY_WARN_DIM = 224
+QUALITY_BLUR_THRESHOLD = 35.0
+QUALITY_MIN_CONTRAST_STD = 18.0
+QUALITY_MAX_SATURATION_MEAN = 35.0
+QUALITY_MAX_ASPECT_RATIO = 2.2

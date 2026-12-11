@@ -15,7 +15,7 @@
     <h1>Lung Disease Classification</h1>
 
     <p class="subtitle">
-        Upload a chest X-ray / CT image to classify it as
+        Upload a chest X-ray image to classify it as
         COVID-19, Normal, Lung Opacity, or Viral Pneumonia.
     </p>
 
@@ -35,6 +35,7 @@
     <div id="resultBox" class="result-box" style="display: none;">
         <h2>Prediction Result</h2>
         <img id="previewImg" class="preview-img" alt="Uploaded X-ray preview" style="display: none;">
+        <img id="gradcamImg" class="preview-img" alt="Grad-CAM heatmap" style="display: none;">
         <h3 id="predictionLabel"></h3>
         <p>
             Confidence:
@@ -105,6 +106,10 @@
 
             previewImg.src = URL.createObjectURL(file);
             previewImg.style.display = "block";
+            if (data.gradcam_image) {
+                gradcamImg.src = data.gradcam_image;
+                gradcamImg.style.display = "block";
+            }
             predictionLabel.textContent = data.prediction;
             confidenceValue.textContent = `${data.confidence.toFixed(2)}%`;
 

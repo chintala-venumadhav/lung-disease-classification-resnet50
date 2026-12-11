@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ t.app_title }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">{{ t.brand }}</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}" class="{% if active_tab == 'home' %}active{% endif %}">{{ t.nav_predict }}</a>
+            <a href="{{ url_for('history') }}" class="{% if active_tab == 'history' %}active{% endif %}">{{ t.nav_history }}</a>
+            <a href="{{ url_for('compare') }}" class="{% if active_tab == 'compare' %}active{% endif %}">{{ t.nav_compare }}</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="{% if active_tab == 'admin' %}active{% endif %}">{{ t.nav_admin }}</a>
+            {% block extra_nav %}{% endblock %}
+            <div class="lang-switch">
+                <a href="{{ url_for('set_language', lang='en') }}" class="{% if lang == 'en' %}active{% endif %}">EN</a>
+                <a href="{{ url_for('set_language', lang='te') }}" class="{% if lang == 'te' %}active{% endif %}">తెలుగు</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}{% endblock %}
+
+    <p class="disclaimer">{{ t.disclaimer }}</p>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

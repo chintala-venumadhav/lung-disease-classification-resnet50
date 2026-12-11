@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.history_title }} — {{ t.brand }}{% endblock %}
+
+{% block content %}
+<h1>{{ t.history_title }}</h1>
+<p class="description">{{ t.history_subtitle }}</p>
+
+<form method="GET" action="{{ url_for('history') }}" class="filter-bar">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="{{ t.search_placeholder }}">
+    <select name="class_filter">
+        <option value="ALL" {% if class_filter == 'ALL' %}selected{% endif %}>{{ t.all_classes }}</option>
+        {% for cls in class_names %}
+            <option value="{{ cls }}" {% if class_filter == cls %}selected{% endif %}>{{ t.classes.get(cls, cls.replace('_', ' ')) }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">{{ t.filter_btn }}</button>
+</form>
+
+{% if records %}
+    <div class="history-list">
+        {% for rec in records %}
+            <div class="history-card">
+                <div class="history-thumbs">
+                    {% if rec.stored_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + rec.stored_filename) }}" alt="X-ray">
+                    {% endif %}
+                    {% if rec.gradcam_filename %}
+                        <img src="{{ url_for('static', filename='gradcam/' + rec.gradcam_filename) }}" alt="Grad-CAM">
+                    {% endif %}
+                </div>
+                <div class="history-info">
+                    <div class="history-top">
+                        <strong>#{{ rec.id }} &middot; {{ t.classes.get(rec.predicted_class, rec.predicted_class.replace('_', ' ')) }}</strong>
+                        <span class="confidence-pill small">{{ "%.2f"|format(rec.confidence) }}%</span>
+                    </div>
+                    <p class="history-meta">
+                        {{ rec.original_filename }} &middot; {{ rec.created_at }} &middot;
+                        {{ t.image_quality }}: <span class="quality-tag quality-{{ rec.quality_status }}">{{ rec.quality_status.upper() }} ({{ rec.quality_score }}/100)</span>
+                    </p>
+                    <div class="history-actions">
+                        <a class="btn-secondary" href="{{ url_for('download_pdf_report', pred_id=rec.id) }}">{{ t.download_pdf }}</a>
+                        <form method="POST" action="{{ url_for('delete_history_item', pred_id=rec.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-danger">{{ t.delete_btn }}</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">{{ t.no_history }}</div>
+{% endif %}
+{% endblock %}

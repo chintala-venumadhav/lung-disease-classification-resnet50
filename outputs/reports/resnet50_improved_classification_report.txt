@@ -1,0 +1,20 @@
+Model: resnet50_improved
+Model Path: outputs/saved_models/resnet50_improved_best.h5
+Preprocess Mode: resnet50 (CLAHE=True)
+Test Loss: 0.2891
+Test Accuracy: 0.9088
+Macro Precision: 0.9157
+Macro Recall: 0.9069
+Macro F1: 0.9111
+Weighted F1: 0.9086
+
+                   precision    recall  f1-score   support
+
+             COVID      0.92      0.87      0.89       543
+      Lung_Opacity      0.89      0.88      0.89       903
+            Normal      0.91      0.93      0.92      1530
+   Viral_Pneumonia      0.94      0.94      0.94       203
+
+          accuracy                          0.91      3179
+         macro avg      0.92      0.91      0.91      3179
+      weighted avg      0.91      0.91      0.91      3179

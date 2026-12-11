@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.compare_title }} — {{ t.brand }}{% endblock %}
+
+{% block content %}
+<h1>{{ t.compare_title }}</h1>
+<p class="description">{{ t.compare_subtitle }}</p>
+
+{% if error %}
+    <div class="error">{{ error }}</div>
+{% endif %}
+
+<div class="compare-forms">
+    <form method="GET" action="{{ url_for('compare') }}" class="compare-card-form">
+        <h3>{{ t.compare_history_btn }}</h3>
+        <div class="form-row">
+            <select name="scan_a">
+                <option value="">-- {{ t.scan_a }} --</option>
+                {% for rec in history_records %}
+                    <option value="{{ rec.id }}" {% if scan_a_id == rec.id %}selected{% endif %}>
+                        #{{ rec.id }} · {{ rec.original_filename }} ({{ rec.predicted_class }}, {{ "%.1f"|format(rec.confidence) }}%)
+                    </option>
+                {% endfor %}
+            </select>
+            <select name="scan_b">
+                <option value="">-- {{ t.scan_b }} --</option>
+                {% for rec in history_records %}
+                    <option value="{{ rec.id }}" {% if scan_b_id == rec.id %}selected{% endif %}>
+                        #{{ rec.id }} · {{ rec.original_filename }} ({{ rec.predicted_class }}, {{ "%.1f"|format(rec.confidence) }}%)
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">{{ t.compare_history_btn }}</button>
+        </div>
+    </form>
+
+    <form method="POST" action="{{ url_for('compare') }}" enctype="multipart/form-data" class="compare-card-form">
+        <h3>{{ t.compare_upload_btn }}</h3>
+        <div class="form-row">
+            <label>{{ t.scan_a }}: <input type="file" name="image_a" accept=".png,.jpg,.jpeg" required></label>
+            <label>{{ t.scan_b }}: <input type="file" name="image_b" accept=".png,.jpg,.jpeg" required></label>
+            <button type="submit">{{ t.compare_upload_btn }}</button>
+        </div>
+    </form>
+</div>
+
+{% if scan_a and scan_b %}
+    <div class="compare-grid">
+        {% for label, item in [(t.scan_a, scan_a), (t.scan_b, scan_b)] %}
+            <div class="result-box">
+                <div class="prediction-banner">
+                    <div>
+                        <span class="badge-label">{{ label }} · {{ item.original_filename }}</span>
+                        <h3>{{ t.classes.get(item.predicted_class, item.predicted_class.replace('_', ' ')) }}</h3>
+                    </div>
+                    <div class="confidence-pill">{{ "%.2f"|format(item.confidence) }}%</div>
+                </div>
+                <p class="history-meta">
+                    {{ t.image_quality }}: <strong>{{ item.quality_status.upper() }} ({{ item.quality_score }}/100)</strong>
+                </p>
+                <div class="image-grid">
+                    {% if item.stored_filename %}
+                        <div class="image-card">
+                            <h4>{{ t.uploaded_xray }}</h4>
+                            <img class="preview-img" src="{{ url_for('static', filename='uploads/' + item.stored_filename) }}" alt="Scan">
+                        </div>
+                    {% endif %}
+                    {% if item.gradcam_filename %}
+                        <div class="image-card">
+                            <h4>{{ t.gradcam_heatmap }}</h4>
+                            <img class="preview-img" src="{{ url_for('static', filename='gradcam/' + item.gradcam_filename) }}" alt="Grad-CAM">
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="result-box" style="margin-top: 16px;">
+        <h3>{{ t.all_class_scores }} — {{ t.delta_label }}</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>{{ t.scan_a }}</th>
+                    <th>{{ t.scan_b }}</th>
+                    <th>{{ t.delta_label }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in comparison_rows %}
+                    <tr>
+                        <td>{{ t.classes.get(row.class_name, row.class_name.replace('_', ' ')) }}</td>
+                        <td>{{ "%.2f"|format(row.prob_a) }}%</td>
+                        <td>{{ "%.2f"|format(row.prob_b) }}%</td>
+                        <td class="{% if row.delta > 0 %}delta-pos{% elif row.delta < 0 %}delta-neg{% endif %}">
+                            {{ "%+.2f"|format(row.delta) }}%
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
